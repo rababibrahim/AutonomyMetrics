@@ -48,3 +48,50 @@ class ObservationRead(ObservationCreate):
 
     id: int
     run_id: uuid.UUID
+
+
+class MetricCounts(BaseModel):
+    """Micro-averaged detection metrics; ratios are 0..1 (not percentages)."""
+
+    scenes: int
+    true_positives: int
+    false_positives: int
+    false_negatives: int
+    precision: float
+    recall: float
+    f1: float
+
+
+class ConditionMetrics(MetricCounts):
+    condition: str
+
+
+class RunMetricsRead(BaseModel):
+    run_id: uuid.UUID
+    overall: MetricCounts
+    by_condition: list[ConditionMetrics]
+
+
+class ComparisonSlice(BaseModel):
+    baseline: MetricCounts
+    candidate: MetricCounts
+    precision_delta_pp: float
+    recall_delta_pp: float
+    f1_delta_pp: float
+    recall_regression: bool
+
+
+class ConditionComparison(ComparisonSlice):
+    condition: str
+
+
+class ComparisonRead(BaseModel):
+    model_name: str
+    dataset_name: str
+    baseline_run_id: uuid.UUID
+    candidate_run_id: uuid.UUID
+    baseline_version: str
+    candidate_version: str
+    regression_threshold_pp: float
+    overall: ComparisonSlice
+    by_condition: list[ConditionComparison]

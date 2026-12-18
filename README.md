@@ -109,3 +109,14 @@ Day 3 will add aggregation queries (`SUM(tp)`, `SUM(fp)`, `SUM(fn)`) and precisi
 - Change tables using Alembic migrations, not `Base.metadata.create_all` on app startup.
 - For a new model change, use `uv run alembic revision --autogenerate -m 'description'`,
   **review the generated migration**, and then `uv run alembic upgrade head`.
+
+## Day 3 — Metrics and model comparisons
+
+After generating synthetic evaluation observations using `scripts/seed_evaluations.py`, the backend exposes:
+
+- `GET /api/runs/{run_id}/metrics`: micro-averaged precision, recall and F1, overall and by condition.
+- `GET /api/comparisons?baseline=<UUID>&candidate=<UUID>&threshold_pp=3`: compare matching scenes and report per-condition recall regressions (threshold in percentage points).
+
+Metrics are fractions between `0` and `1`. Zero-denominator values return `0.0` by convention. Comparisons require matched scene IDs, conditions and ground-truth counts; mismatches return `422`.
+
+See [DAY3_GUIDE.md](DAY3_GUIDE.md) for detailed commands and explanations.

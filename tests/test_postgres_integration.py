@@ -69,3 +69,42 @@ def test_postgres_unique_constraint_and_atomic_batch(pg_client):
     )
     assert duplicate.status_code == 409, duplicate.text
     assert [row["scene_id"] for row in pg_client.get(endpoint).json()] == ["existing"]
+
+
+def test_postgres_metrics_and_model_comparison(pg_client):
+    """Optional end-to-end check of SQL aggregates and join-based comparability in PostgreSQL."""
+    def run(version):
+        response = pg_client.post(
+            "/api/runs",
+            json={"model_name": "pedestrian-detector", "model_version": version, "dataset_name": "same-scenes"},
+        )
+        assert response.status_code == 201, response.text
+        return response.json()["id"]
+
+    baseline, candidate = run("v1"), run("v2")
+    for run_id, tp, fp, fn in (
+        (baseline, 8, 1, 2),
+        (candidate, 5, 2, 5),
+    ):
+        response = pg_client.post(
+            f"/api/runs/{run_id}/observations",
+            json={"observations": [{
+                "scene_id": "same-scene",
+                "condition": "rain",
+                "true_positives": tp,
+                "false_positives": fp,
+                "false_negatives": fn,
+            }]},
+        )
+        assert response.status_code == 201, response.text
+
+    metrics = pg_client.get(f"/api/runs/{baseline}/metrics")
+    assert metrics.status_code == 200, metrics.text
+    assert metrics.json()["overall"]["recall"] == pytest.approx(0.8)
+
+    comparison = pg_client.get(
+        "/api/comparisons", params={"baseline": baseline, "candidate": candidate, "threshold_pp": 3}
+    )
+    assert comparison.status_code == 200, comparison.text
+    assert comparison.json()["by_condition"][0]["recall_delta_pp"] == pytest.approx(-30.0)
+    assert comparison.json()["by_condition"][0]["recall_regression"] is True

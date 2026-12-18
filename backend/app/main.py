@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.api.runs import router as runs_router
 from app.api.observations import router as observations_router
+from app.api.metrics import router as metrics_router
+from app.api.comparisons import router as comparisons_router
 from app.db.session import get_db
 
 app = FastAPI(title="AutonomyMetrics API", version="0.1.0")
@@ -34,3 +36,5 @@ def ready(db: Session = Depends(get_db)) -> dict[str, str]:
 
 app.include_router(runs_router)
 app.include_router(observations_router)
+app.include_router(metrics_router)
+app.include_router(comparisons_router)
