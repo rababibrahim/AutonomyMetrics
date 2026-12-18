@@ -7,3 +7,13 @@ __pycache__/
 .DS_Store
 *.db
 *.sqlite3
+
+# React/Vite local artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Generated local synthetic observation files
+demo_data/

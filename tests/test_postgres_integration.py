@@ -108,3 +108,32 @@ def test_postgres_metrics_and_model_comparison(pg_client):
     assert comparison.status_code == 200, comparison.text
     assert comparison.json()["by_condition"][0]["recall_delta_pp"] == pytest.approx(-30.0)
     assert comparison.json()["by_condition"][0]["recall_regression"] is True
+
+
+def test_postgres_day5_jsonl_import_resume_and_comparison(pg_client):
+    """Test importer + SQL aggregation on PostgreSQL, not SQLite."""
+    from scripts.ingest_observations import ingest_records
+
+    def run(version):
+        response = pg_client.post(
+            "/api/runs",
+            json={"model_name": "detector", "model_version": version, "dataset_name": "same-scenes"},
+        )
+        assert response.status_code == 201, response.text
+        return response.json()["id"]
+
+    baseline, candidate = run("v1"), run("v2")
+    left = [
+        {"scene_id": f"scene-{n}", "condition": "rain", "true_positives": 9, "false_positives": 1, "false_negatives": 1}
+        for n in range(25)
+    ]
+    right = [dict(row, true_positives=6, false_negatives=4) for row in left]
+    assert ingest_records(pg_client, baseline, left, batch_size=10).uploaded == 25
+    assert ingest_records(pg_client, candidate, right, batch_size=10).uploaded == 25
+    assert ingest_records(pg_client, candidate, right, resume=True).skipped == 25
+    response = pg_client.get(
+        "/api/comparisons",
+        params={"baseline": baseline, "candidate": candidate, "threshold_pp": 3},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["by_condition"][0]["recall_regression"] is True

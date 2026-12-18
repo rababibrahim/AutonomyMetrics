@@ -136,3 +136,7 @@ npm run dev
 Open http://127.0.0.1:5173. See [DAY4_GUIDE.md](DAY4_GUIDE.md) for setup, tests, and a walkthrough.
 
 **All data is synthetic.** This portfolio demo is not a vehicle safety or model certification tool.
+
+## Day 5 — Regression gate and ingestion reliability
+
+See [DAY5_GUIDE.md](DAY5_GUIDE.md) for a reproducible workflow using synthetic JSONL evaluation datasets, Pydantic prevalidation, safe `--resume` behavior, and a command-line recall regression gate with nonzero exit codes. Backend CI runs the tests against PostgreSQL in GitHub Actions. The public-hosted demo and production safeguards are future work.
