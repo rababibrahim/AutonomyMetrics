@@ -1,4 +1,4 @@
-# AutonomyMetrics — Day 1 starter
+# AutonomyMetrics — Day 2 observation ingestion
 
 An API for comparing synthetic autonomous-driving perception evaluation runs.
 **Data is simulated; this is a portfolio project, not an actual autonomous-driving system.**
@@ -12,7 +12,7 @@ An API for comparing synthetic autonomous-driving perception evaluation runs.
 - `/healthz` (app liveness), `/readyz` (database connectivity)
 - API tests using a lightweight SQLite test database
 
-`observations` is intentionally modeled now but has no write endpoint yet; that's Day 2.
+Day 2 adds validated atomic batch ingestion and a reproducible synthetic-data generator. See [DAY2_GUIDE.md](DAY2_GUIDE.md).
 
 ## Requirements
 
@@ -90,12 +90,15 @@ docker-compose.yml Local PostgreSQL (host port 5433)
 Unique `(run_id, scene_id)` prevents duplicate scene ingestion in a run.
 `(run_id, condition)` index supports condition-specific comparisons.
 
-## Extend safely on Day 2
+## Day 2: ingestion
 
-1. Add `POST /api/runs/{run_id}/observations` with batch input validation.
-2. Return HTTP 409 (or idempotent 200) for duplicate `(run_id, scene_id)`.
-3. Build a metrics query for `SUM(tp)`, `SUM(fp)`, `SUM(fn)` grouped by condition.
-4. Add PostgreSQL integration tests, especially for uniqueness and transactions.
+- `POST /api/runs/{run_id}/observations` accepts 1–500 scene observations atomically.
+- `GET /api/runs/{run_id}/observations?limit=100&offset=0` lists ingested scenes.
+- Repeated `(run_id, scene_id)` values return HTTP 409 (no partial writes).
+- Run `uv run python scripts/seed_evaluations.py --scenes 300` for synthetic data.
+- `uv run pytest -q` runs API tests and synthetic-data checks; the PostgreSQL integration test is opt-in.
+
+Day 3 will add aggregation queries (`SUM(tp)`, `SUM(fp)`, `SUM(fn)`) and precision/recall/F1 comparisons.
 
 ## Local development notes
 
