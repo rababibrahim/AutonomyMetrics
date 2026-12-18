@@ -1,4 +1,4 @@
-# AutonomyMetrics — Day 2 observation ingestion
+# AutonomyMetrics — Perception model evaluation platform
 
 An API for comparing synthetic autonomous-driving perception evaluation runs.
 **Data is simulated; this is a portfolio project, not an actual autonomous-driving system.**
@@ -98,7 +98,7 @@ Unique `(run_id, scene_id)` prevents duplicate scene ingestion in a run.
 - Run `uv run python scripts/seed_evaluations.py --scenes 300` for synthetic data.
 - `uv run pytest -q` runs API tests and synthetic-data checks; the PostgreSQL integration test is opt-in.
 
-Day 3 will add aggregation queries (`SUM(tp)`, `SUM(fp)`, `SUM(fn)`) and precision/recall/F1 comparisons.
+Day 3 added SQL aggregation (`SUM(tp)`, `SUM(fp)`, `SUM(fn)`) and precision/recall/F1 comparisons.
 
 ## Local development notes
 
@@ -120,3 +120,19 @@ After generating synthetic evaluation observations using `scripts/seed_evaluatio
 Metrics are fractions between `0` and `1`. Zero-denominator values return `0.0` by convention. Comparisons require matched scene IDs, conditions and ground-truth counts; mismatches return `422`.
 
 See [DAY3_GUIDE.md](DAY3_GUIDE.md) for detailed commands and explanations.
+
+## Day 4 — React dashboard
+
+The `frontend/` directory adds a responsive React + TypeScript dashboard for choosing two compatible model runs, comparing precision/recall/F1, and inspecting condition-level recall regressions.
+
+Start the FastAPI backend, generate synthetic sample data, then run:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:5173. See [DAY4_GUIDE.md](DAY4_GUIDE.md) for setup, tests, and a walkthrough.
+
+**All data is synthetic.** This portfolio demo is not a vehicle safety or model certification tool.
